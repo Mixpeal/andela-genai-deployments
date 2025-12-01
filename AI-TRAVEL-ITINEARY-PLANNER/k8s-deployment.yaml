@@ -29,10 +29,11 @@ kind: Service
 metadata:
   name: streamlit-service
 spec:
-  type: LoadBalancer
+  type: NodePort
   selector:
     app: streamlit
   ports:
     - protocol: TCP
       port: 80
       targetPort: 8501
+      nodePort: 30501
