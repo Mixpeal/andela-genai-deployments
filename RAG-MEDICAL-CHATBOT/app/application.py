@@ -8,7 +8,7 @@ load_dotenv()
 HF_TOKEN = os.environ.get("HF_TOKEN")
 
 app = Flask(__name__)
-app.secret_key = os.urandom(24)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "medical-chatbot-secret-key-2024")
 load_dotenv()
 
 from markupsafe import Markup
