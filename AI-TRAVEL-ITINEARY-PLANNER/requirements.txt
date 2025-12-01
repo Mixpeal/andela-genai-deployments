@@ -1,0 +1,6 @@
+langchain==0.3.13
+langchain_core
+langchain_groq
+langchain_community
+python-dotenv
+streamlit
