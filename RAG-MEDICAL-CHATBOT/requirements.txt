@@ -1,4 +1,4 @@
-langchain
+langchain==0.3.13
 langchain_community
 langchain_huggingface
 langchain_groq

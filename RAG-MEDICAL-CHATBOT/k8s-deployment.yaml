@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: medical-chatbot
+  labels:
+    app: medical
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: medical
+  template:
+    metadata:
+      labels:
+        app: medical
+    spec:
+      containers:
+        - name: medical-container
+          image: medical-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: llmops-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: medical-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: medical
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+
