@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studybuddy-app
+  labels:
+    app: studybuddy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: studybuddy
+  template:
+    metadata:
+      labels:
+        app: studybuddy
+    spec:
+      containers:
+      - name: studybuddy-container
+        image: studybuddy-app:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8501
+        envFrom:
+        - secretRef:
+            name: llmops-secrets
+
