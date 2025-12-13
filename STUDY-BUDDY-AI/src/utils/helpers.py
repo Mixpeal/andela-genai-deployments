@@ -47,6 +47,7 @@ class QuizManager:
     
 
     def attempt_quiz(self):
+        self.user_answers = []  # Clear previous answers
         for i,q in enumerate(self.questions):
             st.markdown(f"**Question {i+1} : {q['question']}**")
 
@@ -55,7 +56,7 @@ class QuizManager:
                     f"Select an answer for Question {i+1}",
                     q['options'],
                     key=f"mcq_{i}",
-                    index=None  # FIX: Don't auto-select any option
+                    index=None  # Don't auto-select any option
                 )
 
                 self.user_answers.append(user_answer)
