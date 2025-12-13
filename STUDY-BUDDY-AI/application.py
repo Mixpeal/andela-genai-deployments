@@ -37,6 +37,36 @@ def main():
 
     # Topic
     topic = st.sidebar.text_input("Enter Topic" , placeholder="Nigeria History, Chemistry, Geography")
+    
+    # Quick topic suggestions
+    st.sidebar.markdown("**Quick Topics:**")
+    col1, col2 = st.sidebar.columns(2)
+    
+    with col1:
+        if st.button("🧪 Chemistry", key="chem", use_container_width=True):
+            st.session_state.selected_topic = "Chemistry"
+            st.rerun()
+        if st.button("🌍 Geography", key="geo", use_container_width=True):
+            st.session_state.selected_topic = "Geography"
+            st.rerun()
+    
+    with col2:
+        if st.button("📚 History", key="hist", use_container_width=True):
+            st.session_state.selected_topic = "History"
+            st.rerun()
+        if st.button("🧮 Mathematics", key="math", use_container_width=True):
+            st.session_state.selected_topic = "Mathematics"
+            st.rerun()
+    
+    if st.sidebar.button("💻 Programming", key="prog", use_container_width=True):
+        st.session_state.selected_topic = "Programming"
+        st.rerun()
+    
+    # Apply selected topic if button was clicked
+    if 'selected_topic' in st.session_state and st.session_state.selected_topic:
+        topic = st.session_state.selected_topic
+        # Clear the selection after applying
+        st.session_state.selected_topic = None
 
     # Difficulty
     difficulty = st.sidebar.selectbox(
