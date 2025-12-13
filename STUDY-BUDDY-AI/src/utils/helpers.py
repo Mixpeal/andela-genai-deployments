@@ -52,9 +52,10 @@ class QuizManager:
 
             if q['type']=='MCQ':
                 user_answer = st.radio(
-                    f"Select and answer for Question {i+1}",
+                    f"Select an answer for Question {i+1}",
                     q['options'],
-                    key=f"mcq_{i}"
+                    key=f"mcq_{i}",
+                    index=None  # FIX: Don't auto-select any option
                 )
 
                 self.user_answers.append(user_answer)
@@ -75,18 +76,19 @@ class QuizManager:
                 'question_number' : i+1,
                 'question': q['question'],
                 'question_type' :q["type"],
-                'user_answer' : user_ans,
+                'user_answer' : user_ans if user_ans else "Not answered",
                 'correct_answer' : q["correct_answer"],
                 "is_correct" : False
             }
 
             if q['type'] == 'MCQ':
                 result_dict['options'] = q['options']
-                result_dict["is_correct"] = user_ans == q["correct_answer"]
+                result_dict["is_correct"] = user_ans == q["correct_answer"] if user_ans else False
 
             else:
                 result_dict['options'] = []
-                result_dict["is_correct"] = user_ans.strip().lower() == q['correct_answer'].strip().lower()
+                if user_ans:
+                    result_dict["is_correct"] = user_ans.strip().lower() == q['correct_answer'].strip().lower()
 
             self.results.append(result_dict)
 
