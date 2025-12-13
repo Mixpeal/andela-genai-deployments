@@ -14,27 +14,40 @@ def evaluate_answer_with_ai(user_answer: str, correct_answer: str, question: str
     try:
         llm = get_groq_llm()
         
-        prompt = f"""You are evaluating a student's answer. Determine if the student's answer is correct or semantically equivalent to the expected answer.
+        prompt = f"""You are a STRICT teacher grading a fill-in-the-blank question. Your job is to determine if the student's answer is correct.
 
 Question: {question}
-Expected Answer: {correct_answer}
+Correct Answer: {correct_answer}
 Student's Answer: {user_answer}
 
-Instructions:
-- If the student's answer is exactly correct, respond with "CORRECT"
-- If the student's answer is semantically equivalent (e.g., "1914" vs "in 1914" vs "the year 1914"), respond with "CORRECT"
-- If the answer is wrong or irrelevant, respond with "INCORRECT"
-- Only respond with either "CORRECT" or "INCORRECT", nothing else.
+STRICT Grading Rules:
+1. If the factual content is WRONG, mark it INCORRECT (e.g., "Nigeria" ≠ "1900", "1914" ≠ "1915")
+2. Only mark CORRECT if the answer is factually accurate and matches the expected answer
+3. Minor formatting is OK (e.g., "1914" = "in 1914" = "the year 1914")
+4. Numbers, names, places, dates must be exact (e.g., 1900 is NOT the same as 1914)
+5. If student clearly got the wrong answer, mark INCORRECT
 
-Your evaluation:"""
+Examples:
+- Correct answer: "Nigeria", Student: "Nigeria" → CORRECT
+- Correct answer: "Nigeria", Student: "1900" → INCORRECT (wrong answer entirely)
+- Correct answer: "1914", Student: "1914" → CORRECT
+- Correct answer: "1914", Student: "1915" → INCORRECT (wrong year)
+- Correct answer: "1914", Student: "in 1914" → CORRECT (same meaning)
+
+Now evaluate the student's answer above. Respond with ONLY one word: CORRECT or INCORRECT
+
+Answer:"""
 
         response = llm.invoke(prompt)
         evaluation = response.content.strip().upper()
         
-        return "CORRECT" in evaluation
+        # Very strict checking - must start with CORRECT
+        return evaluation.startswith("CORRECT")
     except Exception as e:
-        # Fallback to basic string matching if AI fails
-        return user_answer.strip().lower() == str(correct_answer).strip().lower()
+        # Fallback to strict string matching if AI fails
+        clean_user = user_answer.strip().strip("'\"").lower()
+        clean_correct = str(correct_answer).strip().strip("'\"").lower()
+        return clean_user == clean_correct
 
 
 class QuizManager:
