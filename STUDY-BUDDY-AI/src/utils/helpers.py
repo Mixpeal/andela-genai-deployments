@@ -2,10 +2,39 @@ import os
 import streamlit as st
 import pandas as pd
 from src.generator.question_generator import QuestionGenerator
+from src.llm.groq_client import get_groq_llm
 
 
 def rerun():
     st.session_state['rerun_trigger'] = not st.session_state.get('rerun_trigger',False)
+
+
+def evaluate_answer_with_ai(user_answer: str, correct_answer: str, question: str) -> bool:
+    """Use AI to evaluate if user's answer is semantically correct."""
+    try:
+        llm = get_groq_llm()
+        
+        prompt = f"""You are evaluating a student's answer. Determine if the student's answer is correct or semantically equivalent to the expected answer.
+
+Question: {question}
+Expected Answer: {correct_answer}
+Student's Answer: {user_answer}
+
+Instructions:
+- If the student's answer is exactly correct, respond with "CORRECT"
+- If the student's answer is semantically equivalent (e.g., "1914" vs "in 1914" vs "the year 1914"), respond with "CORRECT"
+- If the answer is wrong or irrelevant, respond with "INCORRECT"
+- Only respond with either "CORRECT" or "INCORRECT", nothing else.
+
+Your evaluation:"""
+
+        response = llm.invoke(prompt)
+        evaluation = response.content.strip().upper()
+        
+        return "CORRECT" in evaluation
+    except Exception as e:
+        # Fallback to basic string matching if AI fails
+        return user_answer.strip().lower() == str(correct_answer).strip().lower()
 
 
 class QuizManager:
@@ -89,7 +118,13 @@ class QuizManager:
             else:
                 result_dict['options'] = []
                 if user_ans:
-                    result_dict["is_correct"] = user_ans.strip().lower() == q['correct_answer'].strip().lower()
+                    # Use AI to evaluate fill-in-the-blank answers
+                    with st.spinner(f"Evaluating answer {i+1}..."):
+                        result_dict["is_correct"] = evaluate_answer_with_ai(
+                            user_ans, 
+                            q['correct_answer'],
+                            q['question']
+                        )
 
             self.results.append(result_dict)
 
